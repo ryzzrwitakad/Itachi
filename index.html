@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniVault — Watch Anime Free</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --surface2: #1c1c2e;
+    --accent: #e63946;
+    --accent2: #ff6b6b;
+    --gold: #f4a261;
+    --text: #f0f0f5;
+    --muted: #8888aa;
+    --border: rgba(255,255,255,0.07);
+    --font-head: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem; height: 64px;
+    background: rgba(10,10,15,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-head); font-size: 2rem; letter-spacing: 2px; color: var(--text); text-decoration: none; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); font-size: 0.85rem; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-search { display: flex; align-items: center; gap: 0.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.8rem; }
+  .nav-search input { background: none; border: none; outline: none; color: var(--text); font-family: var(--font-body); font-size: 0.85rem; width: 180px; }
+  .nav-search input::placeholder { color: var(--muted); }
+  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 0 4rem 5rem; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(230,57,70,0.12) 0%, transparent 70%), linear-gradient(180deg, transparent 40%, rgba(10,10,15,0.95) 100%); }
+  .hero-graphic { position: absolute; right: 0; top: 0; bottom: 0; width: 55%; overflow: hidden; mask-image: linear-gradient(to left, rgba(0,0,0,0.75) 50%, transparent 100%); -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.75) 50%, transparent 100%); }
+  .hero-graphic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: 0.55; }
+  .hero-content { position: relative; z-index: 2; max-width: 560px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(230,57,70,0.15); border: 1px solid rgba(230,57,70,0.4); color: var(--accent2); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; border-radius: 3px; margin-bottom: 1.2rem; font-weight: 500; }
+  .hero-badge::before { content: '●'; font-size: 0.5rem; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero-title { font-family: var(--font-head); font-size: clamp(4rem, 8vw, 7rem); line-height: 0.95; letter-spacing: 2px; margin-bottom: 1rem; }
+  .hero-title span { color: var(--accent); }
+  .hero-meta { display: flex; gap: 1.5rem; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 1.2rem; letter-spacing: 0.5px; }
+  .hero-meta .rating { color: var(--gold); font-weight: 500; }
+  .hero-meta .dot { width: 3px; height: 3px; background: var(--muted); border-radius: 50%; }
+  .hero-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; margin-bottom: 2rem; max-width: 420px; }
+  .hero-actions { display: flex; gap: 1rem; }
+  .btn-primary { display: flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-family: var(--font-body); font-size: 0.85rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; border: none; border-radius: 4px; padding: 0.85rem 1.8rem; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-secondary { display: flex; align-items: center; gap: 8px; background: transparent; color: var(--text); font-family: var(--font-body); font-size: 0.85rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 0.85rem 1.8rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+  .genre-strip { display: flex; gap: 0.75rem; padding: 1.5rem 4rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+  .genre-strip::-webkit-scrollbar { display: none; }
+  .genre-tag { white-space: nowrap; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 14px; border-radius: 3px; border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.2s; background: none; }
+  .genre-tag:hover, .genre-tag.active { border-color: var(--accent); color: var(--accent); background: rgba(230,57,70,0.08); }
+  section { padding: 3rem 4rem; }
+  .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2rem; }
+  .section-title { font-family: var(--font-head); font-size: 2.2rem; letter-spacing: 2px; }
+  .section-title span { color: var(--accent); }
+  .see-all { font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .see-all:hover { color: var(--text); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; }
+  .anime-card { position: relative; cursor: pointer; border-radius: 6px; overflow: hidden; background: var(--surface); transition: transform 0.25s, box-shadow 0.25s; border: 1px solid var(--border); }
+  .anime-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(230,57,70,0.3); }
+  .card-thumb { width: 100%; aspect-ratio: 2/3; display: block; object-fit: cover; background: var(--surface2); }
+  .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,15,0.97) 0%, rgba(10,10,15,0.1) 60%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem; }
+  .card-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(230,57,70,0.9); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+  .anime-card:hover .card-play { opacity: 1; }
+  .card-play svg { width: 20px; height: 20px; fill: #fff; margin-left: 3px; }
+  .card-episode { position: absolute; top: 8px; right: 8px; background: rgba(10,10,15,0.85); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); padding: 3px 7px; border-radius: 3px; letter-spacing: 1px; }
+  .card-type { display: inline-block; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent2); margin-bottom: 4px; }
+  .card-title { font-size: 0.88rem; font-weight: 500; line-height: 1.3; margin-bottom: 6px; }
+  .card-meta { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--muted); }
+  .card-meta .star { color: var(--gold); }
+  .featured-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+  .featured-large { position: relative; border-radius: 6px; overflow: hidden; cursor: pointer; border: 1px solid var(--border); aspect-ratio: 16/9; background: var(--surface); }
+  .featured-large .bg-graphic { width: 100%; height: 100%; background: linear-gradient(135deg, #1a0a2e, #2d1b4e, #0d0d1a); display: flex; align-items: center; justify-content: center; font-size: 7rem; opacity: 0.5; }
+  .featured-large:hover .bg-graphic { opacity: 0.7; }
+  .featured-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10,10,15,0.8) 0%, transparent 70%); padding: 1.5rem; display: flex; flex-direction: column; justify-content: flex-end; }
+  .featured-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .featured-title { font-family: var(--font-head); font-size: 1.8rem; letter-spacing: 1px; line-height: 1; }
+  .featured-small { display: flex; flex-direction: column; gap: 1rem; }
+  .mini-card { display: flex; gap: 0.8rem; cursor: pointer; padding: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; transition: border-color 0.2s, background 0.2s; }
+  .mini-card:hover { border-color: rgba(230,57,70,0.4); background: var(--surface2); }
+  .mini-thumb { width: 60px; height: 85px; border-radius: 4px; background: var(--surface2); flex-shrink: 0; object-fit: cover; display: block; }
+  .mini-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .mini-title { font-size: 0.85rem; font-weight: 500; line-height: 1.3; }
+  .mini-meta { font-size: 0.7rem; color: var(--muted); }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal { width: min(90vw, 900px); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transform: translateY(30px) scale(0.97); transition: transform 0.25s; }
+  .modal-backdrop.open .modal { transform: none; }
+  .modal-player { position: relative; aspect-ratio: 16/9; background: #000; }
+  .modal-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+  .modal-info { padding: 1.25rem 1.5rem; }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .modal-title { font-family: var(--font-head); font-size: 1.8rem; letter-spacing: 1px; }
+  .modal-close { background: none; border: 1px solid var(--border); color: var(--muted); width: 34px; height: 34px; border-radius: 4px; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s, color 0.2s; }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-top: 0.75rem; }
+  .modal-tags { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+  .modal-tag { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; border: 1px solid var(--border); color: var(--muted); }
+  footer { padding: 3rem 4rem 2rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: var(--font-head); font-size: 1.5rem; letter-spacing: 2px; }
+  .footer-logo span { color: var(--accent); }
+  .footer-note { font-size: 0.75rem; color: var(--muted); line-height: 1.7; max-width: 400px; }
+  @media (max-width: 900px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 0 1.5rem 4rem; }
+    section { padding: 2rem 1.5rem; }
+    .genre-strip { padding: 1rem 1.5rem; }
+    .featured-row { grid-template-columns: 1fr; }
+    footer { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">ANI<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Browse</a></li>
+    <li><a href="#">New</a></li>
+    <li><a href="#">Seasonal</a></li>
+  </ul>
+  <div class="nav-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search anime...">
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-graphic"><img src="https://cdn.myanimelist.net/images/anime/1286/99889l.jpg" alt="Demon Slayer" onerror="this.style.display='none'"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Now Streaming</div>
+    <h1 class="hero-title">DEMON<br><span>SLAYER</span></h1>
+    <div class="hero-meta">
+      <span class="rating">★ 9.2</span>
+      <span class="dot"></span>
+      <span>2023 · Season 4</span>
+      <span class="dot"></span>
+      <span>Action · Fantasy</span>
+    </div>
+    <p class="hero-desc">Tanjiro Kamado embarks on a perilous journey to avenge his family and find a cure for his demon-turned sister.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal('demon-slayer')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Watch Now
+      </button>
+      <button class="btn-secondary" onclick="alert('Added to watchlist!')">+ Watchlist</button>
+    </div>
+  </div>
+</div>
+
+<div class="genre-strip">
+  <button class="genre-tag active">All</button>
+  <button class="genre-tag">Action</button>
+  <button class="genre-tag">Romance</button>
+  <button class="genre-tag">Isekai</button>
+  <button class="genre-tag">Shonen</button>
+  <button class="genre-tag">Seinen</button>
+  <button class="genre-tag">Horror</button>
+  <button class="genre-tag">Sports</button>
+  <button class="genre-tag">Slice of Life</button>
+  <button class="genre-tag">Mecha</button>
+  <button class="genre-tag">Mystery</button>
+</div>
+
+<section>
+  <div class="section-header">
+    <h2 class="section-title">TRENDING <span>NOW</span></h2>
+    <a href="#" class="see-all">Browse All →</a>
+  </div>
+  <div class="card-grid" id="trending-grid"></div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2 class="section-title">EDITOR'S <span>PICKS</span></h2>
+  </div>
+  <div class="featured-row">
+    <div class="featured-large" onclick="openModal('jjk')">
+      <img src="https://cdn.myanimelist.net/images/anime/1171/109222l.jpg" alt="Jujutsu Kaisen" style="width:100%;height:100%;object-fit:cover;object-position:top;opacity:0.65;transition:opacity 0.2s;" onerror="this.style.display='none'">
+      <div class="featured-overlay">
+        <div class="featured-label">Editor's Pick</div>
+        <div class="featured-title">JUJUTSU KAISEN</div>
+      </div>
+    </div>
+    <div class="featured-small">
+      <div class="mini-card" onclick="openModal('aot')">
+        <img class="mini-thumb" src="https://cdn.myanimelist.net/images/anime/10/47347l.jpg" alt="Attack on Titan" onerror="this.style.display='none'">
+        <div class="mini-info">
+          <div class="mini-title">Attack on Titan</div>
+          <div class="mini-meta">87 eps · Action · ★ 9.0</div>
+        </div>
+      </div>
+      <div class="mini-card" onclick="openModal('vinland')">
+        <img class="mini-thumb" src="https://cdn.myanimelist.net/images/anime/1500/103005l.jpg" alt="Vinland Saga" onerror="this.style.display='none'">
+        <div class="mini-info">
+          <div class="mini-title">Vinland Saga</div>
+          <div class="mini-meta">48 eps · Historical · ★ 8.9</div>
+        </div>
+      </div>
+      <div class="mini-card" onclick="openModal('hxh')">
+        <img class="mini-thumb" src="https://cdn.myanimelist.net/images/anime/11/33657l.jpg" alt="Hunter x Hunter" onerror="this.style.display='none'">
+        <div class="mini-info">
+          <div class="mini-title">Hunter × Hunter</div>
+          <div class="mini-meta">148 eps · Adventure · ★ 9.1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2 class="section-title">RECENTLY <span>ADDED</span></h2>
+    <a href="#" class="see-all">Browse All →</a>
+  </div>
+  <div class="card-grid" id="recent-grid"></div>
+</section>
+
+<footer>
+  <div class="footer-logo">ANI<span>VAULT</span></div>
+  <p class="footer-note">AniVault embeds trailers and clips from YouTube. All videos belong to their respective rights holders. Replace YouTube IDs with licensed content for a real deployment. This is a demo template.</p>
+</footer>
+
+<div class="modal-backdrop" id="modal" onclick="closeOnBackdrop(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-player">
+      <iframe id="modal-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+    <div class="modal-info">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title"></div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-tags" id="modal-tags"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const animeDB = {
+  'one-piece':    { title:'One Piece',              type:'Shonen',   eps:'1000+', rating:'9.1', year:'1999', desc:'Monkey D. Luffy sails the seas to find the legendary One Piece treasure and become King of the Pirates.', tags:['Adventure','Action','Fantasy'],   ytId:'MCcnKFJzNTo', thumb:'https://cdn.myanimelist.net/images/anime/6/73245l.jpg' },
+  'bnha':         { title:'My Hero Academia',       type:'Shonen',   eps:'138',   rating:'8.4', year:'2016', desc:'In a world of superhumans, a powerless boy inherits the mightiest quirk from the greatest hero.', tags:['Action','Superhero'],           ytId:'D9otBqM72EE', thumb:'https://cdn.myanimelist.net/images/anime/10/78745l.jpg' },
+  'spy-family':   { title:'Spy × Family',           type:'Comedy',   eps:'37',    rating:'8.6', year:'2022', desc:'A spy builds a fake family for a mission—none of them know each other\'s true identities.', tags:['Comedy','Action','Family'],  ytId:'FgHnk9RPXB0', thumb:'https://cdn.myanimelist.net/images/anime/1441/122795l.jpg' },
+  'chainsaw':     { title:'Chainsaw Man',           type:'Seinen',   eps:'12',    rating:'8.7', year:'2022', desc:'A young devil hunter merges with his chainsaw devil to survive in a world overrun by monsters.', tags:['Action','Horror'],              ytId:'N3wXVHKmhp0', thumb:'https://cdn.myanimelist.net/images/anime/1806/126216l.jpg' },
+  'bleach':       { title:'Bleach: TYBW',           type:'Shonen',   eps:'52',    rating:'9.0', year:'2022', desc:'Ichigo Kurosaki faces his greatest battle against the Quincy king who threatens to destroy all realms.', tags:['Action','Fantasy'],          ytId:'bEw_MO8FZDQ', thumb:'https://cdn.myanimelist.net/images/anime/1764/126627l.jpg' },
+  'frieren':      { title:"Frieren: Beyond Journey's End", type:'Fantasy', eps:'28', rating:'9.3', year:'2023', desc:'An immortal elf mage reflects on centuries of adventure after outliving all her companions.', tags:['Fantasy','Slice of Life','Drama'], ytId:'TtMSO6cnQf0', thumb:'https://cdn.myanimelist.net/images/anime/1015/138006l.jpg' },
+  'dungeon-meshi':{ title:'Delicious in Dungeon',   type:'Fantasy',  eps:'24',    rating:'8.9', year:'2024', desc:'An adventuring party survives deep dungeons by cooking and eating the monsters they defeat.', tags:['Fantasy','Comedy','Adventure'],  ytId:'pn7OHNPTWJ8', thumb:'https://cdn.myanimelist.net/images/anime/1517/138147l.jpg' },
+  'solo-leveling':{ title:'Solo Leveling',          type:'Action',   eps:'12',    rating:'8.5', year:'2024', desc:'The weakest hunter in the world gains a unique ability to level up and grow stronger endlessly.', tags:['Action','Fantasy'],           ytId:'E8JOqmEAMHY', thumb:'https://cdn.myanimelist.net/images/anime/1823/138965l.jpg' },
+  'blue-lock':    { title:'Blue Lock',              type:'Sports',   eps:'24',    rating:'8.4', year:'2022', desc:'300 strikers compete in a brutal elimination program to forge Japan\'s ultimate football weapon.', tags:['Sports','Psychological'],      ytId:'HuHk1nL7tA4', thumb:'https://cdn.myanimelist.net/images/anime/1fletching/126977l.jpg' },
+  'oshi':         { title:'Oshi no Ko',             type:'Drama',    eps:'11',    rating:'8.7', year:'2023', desc:'A doctor reincarnated as an idol\'s son uncovers the dark truths lurking behind the entertainment industry.', tags:['Drama','Mystery','Idol'], ytId:'Jz2xvjnqyAc', thumb:'https://cdn.myanimelist.net/images/anime/1812/134736l.jpg' },
+  'demon-slayer': { title:'Demon Slayer',           type:'Action',   eps:'55',    rating:'9.2', year:'2019', desc:'Tanjiro Kamado fights demons to avenge his family and cure his sister who was turned into one.', tags:['Action','Fantasy','Emotional'],  ytId:'VQGCKyvzIM4', thumb:'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg' },
+  'jjk':          { title:'Jujutsu Kaisen',         type:'Shonen',   eps:'47',    rating:'8.9', year:'2020', desc:'High schooler Yuji Itadori enters the world of Jujutsu sorcery after swallowing a cursed finger.', tags:['Action','Supernatural','Dark'], ytId:'PKH9ckWQYBA', thumb:'https://cdn.myanimelist.net/images/anime/1171/109222l.jpg' },
+  'aot':          { title:'Attack on Titan',        type:'Action',   eps:'87',    rating:'9.0', year:'2013', desc:"Humanity's last survivors live behind massive walls, fighting for survival against titan giants.", tags:['Action','Drama','Thriller'],    ytId:'MGRm4IzK1SQ', thumb:'https://cdn.myanimelist.net/images/anime/10/47347l.jpg' },
+  'vinland':      { title:'Vinland Saga',           type:'Historical',eps:'48',   rating:'8.9', year:'2019', desc:'A young Viking warrior seeks revenge against the mercenary who killed his pacifist father.', tags:['Historical','Action','Drama'],   ytId:'HVdLdl2XWRs', thumb:'https://cdn.myanimelist.net/images/anime/1500/103005l.jpg' },
+  'hxh':          { title:'Hunter × Hunter',       type:'Adventure', eps:'148',   rating:'9.1', year:'2011', desc:'A young boy sets out to find his absent father and become a Hunter — one of the world\'s elite.', tags:['Adventure','Action','Fantasy'], ytId:'D1Zj3yAB-C8', thumb:'https://cdn.myanimelist.net/images/anime/11/33657l.jpg' },
+};
+
+const trendingIds = ['one-piece','bnha','spy-family','chainsaw','bleach','frieren'];
+const recentIds   = ['dungeon-meshi','solo-leveling','blue-lock','oshi'];
+
+const fallbackPalette = [
+  'linear-gradient(135deg,#1a0a2e,#3d1a5c)',
+  'linear-gradient(135deg,#0a1a2a,#1a3d4a)',
+  'linear-gradient(135deg,#2a0a0a,#5c1a1a)',
+  'linear-gradient(135deg,#0a2a0a,#1a4a1a)',
+  'linear-gradient(135deg,#2a1a0a,#4a3000)',
+  'linear-gradient(135deg,#1a1a2a,#2a2a4a)',
+];
+
+function buildCard(id) {
+  const a = animeDB[id];
+  const ci = id.charCodeAt(0) % fallbackPalette.length;
+  const thumbHtml = a.thumb
+    ? `<img class="card-thumb" src="${a.thumb}" alt="${a.title}" onerror="this.style.background='${fallbackPalette[ci]}'">`
+    : `<div class="card-thumb" style="background:${fallbackPalette[ci]}"></div>`;
+  return `
+  <div class="anime-card" onclick="openModal('${id}')">
+    ${thumbHtml}
+    <div class="card-episode">EP ${a.eps}</div>
+    <div class="card-overlay">
+      <div class="card-play"><svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="card-type">${a.type}</div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-meta"><span class="star">★</span> ${a.rating} · ${a.year}</div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('trending-grid').innerHTML = trendingIds.map(buildCard).join('');
+document.getElementById('recent-grid').innerHTML   = recentIds.map(buildCard).join('');
+
+function openModal(id) {
+  const a = animeDB[id]; if (!a) return;
+  document.getElementById('modal-title').textContent = a.title;
+  document.getElementById('modal-desc').textContent  = a.desc;
+  document.getElementById('modal-tags').innerHTML    = a.tags.map(t=>`<span class="modal-tag">${t}</span>`).join('');
+  document.getElementById('modal-iframe').src = `https://www.youtube.com/embed/${a.ytId}?autoplay=1&rel=0`;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('modal-iframe').src = '';
+  document.body.style.overflow = '';
+}
+function closeOnBackdrop(e) { if (e.target===document.getElementById('modal')) closeModal(); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+document.querySelectorAll('.genre-tag').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.genre-tag').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
